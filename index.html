@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>RODADAS ATUAIS • SELEÇÃO BRA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: { 950: '#060a13', 900: '#0b1120', 850: '#0f172a', 800: '#152036', 700: '#1e293b' },
+            gold: { 300: '#fde047', 400: '#facc15', 500: '#eab308', 600: '#ca8a04' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-navy-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col items-center justify-center p-4 selection:bg-gold-500/30 selection:text-gold-300">
+
+  <div class="w-full max-w-md mx-auto">
+    <!-- Cabeçalho -->
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/25 text-gold-400 text-[11px] font-bold tracking-wider uppercase mb-3">
+        <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+        Visualização Rápida em HD
+      </div>
+      <h1 class="text-2xl font-black tracking-tight text-white uppercase">
+        <span class="text-gold-400">SELEÇÃO BRA</span>
+      </h1>
+      <p class="text-slate-400 text-xs sm:text-sm mt-1">
+        Toque na competição para abrir a rodada atual direto em tela cheia.
+      </p>
+    </div>
+
+    <!-- Menu Direto das 3 Competições (sem iframe pesado) -->
+    <div id="menuCompeticoes" class="flex flex-col gap-3"></div>
+
+    <p class="text-center text-[11px] text-slate-500 mt-6">
+      Abre instantaneamente em alta definição • Sem precisar baixar
+    </p>
+  </div>
+
+  <script>
+    const COMPETICOES = [
+      {
+        titulo: "RANKING DA SELEÇÃO",
+        subtitulo: "Rodada atual",
+        arquivo: "pdfs/ranking-atual.pdf",
+        corTexto: "text-emerald-400",
+        borda: "border-emerald-400/50 hover:border-emerald-400",
+        bg: "bg-emerald-500/10 hover:bg-emerald-500/20",
+        iconeBg: "bg-emerald-500/20 text-emerald-400"
+      },
+      {
+        titulo: "COPAS DA SELEÇÃO",
+        subtitulo: "Rodada atual",
+        arquivo: "pdfs/copas-atual.pdf",
+        corTexto: "text-amber-600",
+        borda: "border-amber-600/50 hover:border-amber-600",
+        bg: "bg-amber-600/10 hover:bg-amber-600/20",
+        iconeBg: "bg-amber-600/20 text-amber-600"
+      },
+      {
+        titulo: "GRAND PRIX DA SELEÇÃO",
+        subtitulo: "Rodada atual",
+        arquivo: "pdfs/grand-prix-atual.pdf",
+        corTexto: "text-teal-400",
+        borda: "border-teal-400/50 hover:border-teal-400",
+        bg: "bg-teal-400/10 hover:bg-teal-400/20",
+        iconeBg: "bg-teal-400/20 text-teal-400"
+      }
+    ];
+
+    function montarLinkVisualizador(arquivoRelativo) {
+      let urlCompleta = arquivoRelativo;
+      try {
+        urlCompleta = new URL(arquivoRelativo, window.location.href).href;
+      } catch (e) {
+        urlCompleta = arquivoRelativo;
+      }
+      // Anti-cache para sempre puxar o PDF mais recente do GitHub
+      const urlSemCache = `${urlCompleta}?v=${Date.now()}`;
+
+      // Link direto para o visualizador em tela cheia (exatamente o botão que você circulou)
+      return `https://docs.google.com/gview?url=${encodeURIComponent(urlSemCache)}&embedded=false`;
+    }
+
+    function renderMenu() {
+      const container = document.getElementById('menuCompeticoes');
+      container.innerHTML = COMPETICOES.map((comp) => {
+        const link = montarLinkVisualizador(comp.arquivo);
+        return `
+          <a href="${link}"
+            class="flex items-center justify-between gap-3 px-5 py-4 rounded-2xl border transition-all active:scale-[0.98] shadow-lg ${comp.bg} ${comp.borda}">
+            <div class="flex flex-col text-left">
+              <span class="text-sm sm:text-base font-black uppercase tracking-wide ${comp.corTexto}">${comp.titulo}</span>
+              <span class="text-xs font-medium text-slate-300 mt-0.5">${comp.subtitulo} • Abrir em HD</span>
+            </div>
+            <div class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${comp.iconeBg}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderMenu);
+  </script>
+</body>
+</html>
