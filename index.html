@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RODADAS (1 A 15) • SELEÇÃO BRA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#060a13',
+              900: '#0b1120',
+              850: '#0f172a',
+              800: '#152036',
+              700: '#1e293b',
+            },
+            gold: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="bg-navy-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-gold-500/30 selection:text-gold-300">
+
+  <div class="max-w-[1600px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 flex-1 flex flex-col">
+
+    <!-- Cabeçalho no mesmo estilo do Painel -->
+    <header class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-900 via-navy-850 to-navy-900 border border-slate-800/80 p-5 sm:p-6 mb-5 shadow-2xl">
+      <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gold-500/10 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/25 text-gold-400 text-xs font-semibold tracking-wider uppercase mb-2.5">
+            <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+            Visualizador Oficial HD • Sem Download
+          </div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white uppercase">
+            ARQUIVOS DAS RODADAS • <span class="text-gold-400">SELEÇÃO BRA</span>
+          </h1>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1 font-medium">
+            Selecione uma rodada de 01 a 15 abaixo para visualizar o arquivo em alta definição direto no navegador.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="openExternalBtn" href="#" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-950/90 hover:bg-navy-800 border border-slate-700/80 hover:border-gold-400/60 text-xs font-bold text-slate-200 hover:text-gold-300 transition shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+            </svg>
+            Abrir em Tela Cheia
+          </a>
+        </div>
+      </div>
+
+      <!-- Grade Fixa de 15 Rodadas (responsiva) -->
+      <div id="menuRodadas" class="relative grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-8 xl:grid-cols-15 gap-2 mt-5 pt-4 border-t border-slate-800/80" style="grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));">
+        <!-- Gerado automaticamente pelo JavaScript -->
+      </div>
+    </header>
+
+    <!-- Área do Visualizador PDF em Alta Definição -->
+    <main class="flex-1 flex flex-col rounded-2xl bg-navy-900 border border-slate-800/90 shadow-2xl overflow-hidden min-h-[75vh]">
+      <div class="flex items-center justify-between px-4 py-2.5 bg-navy-950 border-b border-slate-800/80">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="currentDocTitle" class="text-xs sm:text-sm font-bold text-slate-200">Selecione uma rodada</span>
+        </div>
+        <span id="viewerModeBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-700/60">
+          HD
+        </span>
+      </div>
+
+      <div class="relative flex-1 w-full bg-navy-950">
+        <iframe id="pdfViewer" src="" class="w-full h-full min-h-[70vh] border-0" allow="fullscreen"></iframe>
+      </div>
+    </main>
+
+    <footer class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 px-1">
+      <div>Dica: no celular, faça o movimento de pinça para dar zoom em alta definição.</div>
+      <div>Seleção BRA • Central de Arquivos (Rodadas 01 a 15)</div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // LISTA DAS 15 RODADAS
+    // Conforme for subindo os arquivos na pasta "pdfs/", mude "disponivel: false"
+    // para "disponivel: true".
+    // =========================================================================
+    const RODADAS = [
+      { numero: 1,  titulo: "Rodada 01", arquivo: "pdfs/rodada-01.pdf", disponivel: true  },
+      { numero: 2,  titulo: "Rodada 02", arquivo: "pdfs/rodada-02.pdf", disponivel: false },
+      { numero: 3,  titulo: "Rodada 03", arquivo: "pdfs/rodada-03.pdf", disponivel: false },
+      { numero: 4,  titulo: "Rodada 04", arquivo: "pdfs/rodada-04.pdf", disponivel: false },
+      { numero: 5,  titulo: "Rodada 05", arquivo: "pdfs/rodada-05.pdf", disponivel: false },
+      { numero: 6,  titulo: "Rodada 06", arquivo: "pdfs/rodada-06.pdf", disponivel: false },
+      { numero: 7,  titulo: "Rodada 07", arquivo: "pdfs/rodada-07.pdf", disponivel: false },
+      { numero: 8,  titulo: "Rodada 08", arquivo: "pdfs/rodada-08.pdf", disponivel: false },
+      { numero: 9,  titulo: "Rodada 09", arquivo: "pdfs/rodada-09.pdf", disponivel: false },
+      { numero: 10, titulo: "Rodada 10", arquivo: "pdfs/rodada-10.pdf", disponivel: false },
+      { numero: 11, titulo: "Rodada 11", arquivo: "pdfs/rodada-11.pdf", disponivel: false },
+      { numero: 12, titulo: "Rodada 12", arquivo: "pdfs/rodada-12.pdf", disponivel: false },
+      { numero: 13, titulo: "Rodada 13", arquivo: "pdfs/rodada-13.pdf", disponivel: false },
+      { numero: 14, titulo: "Rodada 14", arquivo: "pdfs/rodada-14.pdf", disponivel: false },
+      { numero: 15, titulo: "Rodada 15", arquivo: "pdfs/rodada-15.pdf", disponivel: false }
+    ];
+
+    function renderMenu() {
+      const container = document.getElementById('menuRodadas');
+      container.innerHTML = RODADAS.map((rodada, index) => {
+        if (!rodada.disponivel) {
+          return `
+            <button type="button" disabled
+              class="flex flex-col items-center justify-center px-2 py-2.5 rounded-xl border border-slate-800/60 bg-navy-950/30 text-slate-600 cursor-not-allowed">
+              <span class="text-xs font-bold uppercase">${rodada.titulo}</span>
+              <span class="text-[9px] font-medium mt-0.5">Em breve</span>
+            </button>
+          `;
+        }
+        return `
+          <button type="button"
+            onclick="carregarPDF(${index})"
+            data-index="${index}"
+            class="btn-rodada flex flex-col items-center justify-center px-2 py-2.5 rounded-xl border transition-all cursor-pointer bg-navy-950/80 hover:bg-navy-800/90 border-slate-800 hover:border-gold-400/50 text-slate-200">
+            <span class="text-xs font-extrabold uppercase">${rodada.titulo}</span>
+            <span class="text-[9px] font-semibold text-emerald-400 mt-0.5 status-label">Disponível</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function carregarPDF(index) {
+      const rodada = RODADAS[index];
+      if (!rodada || !rodada.disponivel) return;
+
+      document.querySelectorAll('.btn-rodada').forEach(btn => {
+        const isAtivo = Number(btn.getAttribute('data-index')) === index;
+        const label = btn.querySelector('.status-label');
+        if (isAtivo) {
+          btn.classList.remove('bg-navy-950/80', 'border-slate-800', 'text-slate-200', 'hover:bg-navy-800/90');
+          btn.classList.add('bg-gold-500', 'border-gold-400', 'text-navy-950', 'shadow-lg');
+          if (label) {
+            label.classList.remove('text-emerald-400');
+            label.classList.add('text-navy-950');
+            label.textContent = 'Visualizando';
+          }
+        } else {
+          btn.classList.add('bg-navy-950/80', 'border-slate-800', 'text-slate-200', 'hover:bg-navy-800/90');
+          btn.classList.remove('bg-gold-500', 'border-gold-400', 'text-navy-950', 'shadow-lg');
+          if (label) {
+            label.classList.add('text-emerald-400');
+            label.classList.remove('text-navy-950');
+            label.textContent = 'Disponível';
+          }
+        }
+      });
+
+      document.getElementById('currentDocTitle').textContent = rodada.titulo;
+      const urlCompleta = new URL(rodada.arquivo, window.location.href).href;
+      document.getElementById('openExternalBtn').href = urlCompleta;
+
+      const viewer = document.getElementById('pdfViewer');
+      const badge = document.getElementById('viewerModeBadge');
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+      if (isMobile) {
+        viewer.src = `https://docs.google.com/gview?url=${encodeURIComponent(urlCompleta)}&embedded=true`;
+        badge.textContent = "Visualizador Mobile HD";
+      } else {
+        viewer.src = `${urlCompleta}#toolbar=1&navpanes=0&view=FitH`;
+        badge.textContent = "Visualizador Nativo HD";
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMenu();
+      // Abre automaticamente a última rodada marcada como disponivel: true
+      const disponiveis = RODADAS
+        .map((r, idx) => ({ ...r, idx }))
+        .filter(r => r.disponivel);
+
+      if (disponiveis.length > 0) {
+        carregarPDF(disponiveis[disponiveis.length - 1].idx);
+      }
+    });
+  </script>
+</body>
+</html>
