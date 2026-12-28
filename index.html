@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>RODADAS ATUAIS • SELEÇÃO BRA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Biblioteca PDF.js (gratuita, automática e sem limite de uso) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: { 950: '#060a13', 900: '#0b1120', 850: '#0f172a', 800: '#152036', 700: '#1e293b' },
+            gold: { 300: '#fde047', 400: '#facc15', 500: '#eab308', 600: '#ca8a04' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-navy-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-gold-500/30 selection:text-gold-300">
+
+  <!-- Cabeçalho compacto fixo no topo -->
+  <header class="sticky top-0 z-20 bg-navy-900/95 backdrop-blur border-b border-slate-800 px-3 py-2.5 sm:px-5 shadow-lg">
+    <div class="max-w-[1600px] mx-auto">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse shrink-0"></span>
+          <h1 class="text-xs sm:text-base font-black tracking-tight text-white uppercase truncate">
+            <span class="text-gold-400">SELEÇÃO BRA</span> • RODADA ATUAL
+          </h1>
+        </div>
+
+        <!-- Controles rápidos de Zoom + Tela Cheia -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="mudarZoom(-0.35)" title="Diminuir zoom"
+            class="px-2.5 py-1 rounded-lg bg-navy-950 border border-slate-700/80 text-xs font-black text-slate-200 active:scale-95">
+            −
+          </button>
+          <button type="button" onclick="resetarZoom()" id="zoomLabel" title="Ajustar à tela"
+            class="px-2 py-1 rounded-lg bg-navy-950 border border-slate-700/80 text-[11px] font-bold text-gold-400 active:scale-95">
+            100%
+          </button>
+          <button type="button" onclick="mudarZoom(0.35)" title="Aumentar zoom"
+            class="px-2.5 py-1 rounded-lg bg-navy-950 border border-slate-700/80 text-xs font-black text-slate-200 active:scale-95">
+            +
+          </button>
+          <a id="openExternalBtn" href="#" target="_blank" rel="noopener noreferrer" title="Abrir PDF original"
+            class="ml-1 inline-flex items-center px-2 py-1 rounded-lg bg-navy-950 border border-slate-700/80 text-[11px] font-bold text-slate-300 active:scale-95">
+            ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Menu das 3 Competições -->
+      <div id="menuCompeticoes" class="grid grid-cols-3 gap-1.5 sm:gap-2.5"></div>
+    </div>
+  </header>
+
+  <!-- Área de Renderização em Alta Definição (com scroll e pinça livres) -->
+  <main id="viewerWrapper" class="flex-1 w-full overflow-auto bg-navy-950 p-2 sm:p-4">
+    <div id="loadingBox" class="flex flex-col items-center justify-center py-20">
+      <div class="w-8 h-8 border-2 border-gold-400 border-t-transparent rounded-full animate-spin mb-2.5"></div>
+      <span class="text-xs font-semibold text-slate-300">Renderizando tabela em HD...</span>
+    </div>
+
+    <div id="errorBox" class="hidden max-w-md mx-auto my-10 p-5 rounded-2xl bg-navy-900 border border-red-500/30 text-center">
+      <p class="text-sm font-bold text-red-400">Arquivo ainda não enviado</p>
+      <p class="text-xs text-slate-400 mt-1">Verifique se o PDF desta competição já está na pasta <code>pdfs/</code>.</p>
+    </div>
+
+    <!-- Páginas do PDF renderizadas em alta nitidez -->
+    <div id="pdfPagesContainer" class="flex flex-col items-center gap-3 mx-auto"></div>
+  </main>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    // Cores exatas da imagem:
+    // - Ranking da Seleção: emerald-400 (verde)
+    // - Copas da Seleção (mesma cor de Copa das Estrelas): amber-600 (laranja queimado/âmbar)
+    // - Grand Prix da Seleção: teal-400 (verde água/turquesa)
+    const COMPETICOES = [
+      {
+        tituloCurto: "RANKING DA SELEÇÃO",
+        tituloCompleto: "Ranking da Seleção",
+        arquivo: "pdfs/ranking-atual.pdf",
+        corTexto: "text-emerald-400",
+        bordaAtiva: "border-emerald-400",
+        bgAtivo: "bg-emerald-500/15",
+        ringAtivo: "ring-emerald-400/30"
+      },
+      {
+        tituloCurto: "COPAS DA SELEÇÃO",
+        tituloCompleto: "Copas da Seleção",
+        arquivo: "pdfs/copas-atual.pdf",
+        corTexto: "text-amber-600",
+        bordaAtiva: "border-amber-600",
+        bgAtivo: "bg-amber-600/15",
+        ringAtivo: "ring-amber-600/30"
+      },
+      {
+        tituloCurto: "GRAND PRIX DA SELEÇÃO",
+        tituloCompleto: "Grand Prix da Seleção",
+        arquivo: "pdfs/grand-prix-atual.pdf",
+        corTexto: "text-teal-400",
+        bordaAtiva: "border-teal-400",
+        bgAtivo: "bg-teal-400/15",
+        ringAtivo: "ring-teal-400/30"
+      }
+    ];
+
+    let pdfDocAtual = null;
+    let zoomMultiplicador = 1.0;
+
+    function renderMenu() {
+      const container = document.getElementById('menuCompeticoes');
+      container.innerHTML = COMPETICOES.map((comp, index) => `
+        <button type="button"
+          onclick="carregarPDF(${index})"
+          data-index="${index}"
+          class="btn-comp flex flex-col items-center justify-center px-1.5 py-2 rounded-xl border transition-all active:scale-95 bg-navy-950 border-slate-800 text-center">
+          <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight ${comp.corTexto} comp-title">${comp.tituloCurto}</span>
+          <span class="text-[9px] font-medium text-slate-400 mt-0.5 comp-subtitle">Rodada atual</span>
+        </button>
+      `).join('');
+    }
+
+    async function renderizarTodasPaginas() {
+      if (!pdfDocAtual) return;
+      const container = document.getElementById('pdfPagesContainer');
+      container.innerHTML = '';
+
+      const larguraTela = Math.min(window.innerWidth - 16, 1200);
+      const nitidezHD = Math.max(window.devicePixelRatio || 2, 2.5);
+
+      for (let numPagina = 1; numPagina <= pdfDocAtual.numPages; numPagina++) {
+        const page = await pdfDocAtual.getPage(numPagina);
+        const viewportBase = page.getViewport({ scale: 1 });
+        const escalaAjustada = (larguraTela / viewportBase.width) * zoomMultiplicador;
+        const viewport = page.getViewport({ scale: escalaAjustada });
+
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+
+        canvas.width = Math.floor(viewport.width * nitidezHD);
+        canvas.height = Math.floor(viewport.height * nitidezHD);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
+        canvas.className = 'rounded-xl shadow-2xl border border-slate-800 bg-white block';
+
+        container.appendChild(canvas);
+
+        await page.render({
+          canvasContext: context,
+          viewport: viewport,
+          transform: [nitidezHD, 0, 0, nitidezHD, 0, 0]
+        }).promise;
+      }
+
+      document.getElementById('zoomLabel').textContent = `${Math.round(zoomMultiplicador * 100)}%`;
+    }
+
+    async function carregarPDF(index) {
+      const comp = COMPETICOES[index];
+      if (!comp) return;
+
+      document.querySelectorAll('.btn-comp').forEach(btn => {
+        const idx = Number(btn.getAttribute('data-index'));
+        const c = COMPETICOES[idx];
+        const isAtivo = idx === index;
+        const titleEl = btn.querySelector('.comp-title');
+        const subEl = btn.querySelector('.comp-subtitle');
+
+        if (isAtivo) {
+          btn.className = `btn-comp flex flex-col items-center justify-center px-1.5 py-2 rounded-xl border transition-all active:scale-95 text-center ${c.bgAtivo} ${c.bordaAtiva} ring-1 ${c.ringAtivo} shadow-md`;
+          titleEl.className = `text-[10px] sm:text-xs font-black uppercase tracking-wide leading-tight ${c.corTexto} comp-title`;
+          subEl.className = 'text-[9px] font-bold text-slate-200 mt-0.5 comp-subtitle';
+        } else {
+          btn.className = 'btn-comp flex flex-col items-center justify-center px-1.5 py-2 rounded-xl border transition-all active:scale-95 text-center bg-navy-950 border-slate-800';
+          titleEl.className = `text-[10px] sm:text-xs font-extrabold uppercase tracking-wide leading-tight ${c.corTexto} comp-title`;
+          subEl.className = 'text-[9px] font-medium text-slate-400 mt-0.5 comp-subtitle';
+        }
+      });
+
+      const loadingBox = document.getElementById('loadingBox');
+      const errorBox = document.getElementById('errorBox');
+      const pagesContainer = document.getElementById('pdfPagesContainer');
+
+      loadingBox.classList.remove('hidden');
+      errorBox.classList.add('hidden');
+      pagesContainer.innerHTML = '';
+      zoomMultiplicador = 1.0;
+
+      // Constrói a URL com segurança (evita TypeError em ambientes de preview com URL blob:)
+      let urlCompleta = comp.arquivo;
+      try {
+        urlCompleta = new URL(comp.arquivo, window.location.href).href;
+      } catch (e) {
+        urlCompleta = comp.arquivo;
+      }
+      const urlSemCache = `${urlCompleta}?v=${Date.now()}`;
+      document.getElementById('openExternalBtn').href = urlSemCache;
+
+      try {
+        pdfDocAtual = await pdfjsLib.getDocument(urlSemCache).promise;
+        loadingBox.classList.add('hidden');
+        await renderizarTodasPaginas();
+      } catch (err) {
+        loadingBox.classList.add('hidden');
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    function mudarZoom(delta) {
+      zoomMultiplicador = Math.min(Math.max(zoomMultiplicador + delta, 0.7), 3.5);
+      renderizarTodasPaginas();
+    }
+
+    function resetarZoom() {
+      zoomMultiplicador = 1.0;
+      renderizarTodasPaginas();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMenu();
+      carregarPDF(0);
+    });
+  </script>
+</body>
+</html>
